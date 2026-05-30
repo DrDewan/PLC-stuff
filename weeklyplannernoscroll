@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLC Weekly Routine Planner</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #eef4ff;
+      --primary: #1e3a8a;
+      --primary-2: #2563eb;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --muted: #64748b;
+      --text: #0f172a;
+      --border: #dbe3f0;
+      --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, #f8fbff 0%, #eef4ff 42%, #f8fafc 100%);
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 50px;
+      height: 50px;
+      border-radius: 17px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 950;
+      font-size: 22px;
+      box-shadow: 0 14px 25px rgba(37, 99, 235, 0.23);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.05;
+      letter-spacing: -0.05em;
+    }
+
+    h2 {
+      font-size: 24px;
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+    }
+
+    h3 {
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      color: var(--muted);
+    }
+
+    .subtitle {
+      margin-top: 5px;
+      font-size: 15px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-weight: 850;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: white;
+      box-shadow: 0 12px 22px rgba(37, 99, 235, 0.22);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--primary);
+    }
+
+    .btn-outline {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel,
+    .calendar-card,
+    .summary-card,
+    .clash-panel,
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 16px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .panel-section {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 850;
+      color: #334155;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      background: white;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--primary-2);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.09);
+    }
+
+    .checkbox-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .check-card {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: start;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      background: #fbfdff;
+    }
+
+    .check-card input {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+    }
+
+    .check-card strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .check-card small {
+      display: block;
+      color: var(--muted);
+      margin-top: 2px;
+      font-size: 12px;
+    }
+
+    .button-stack {
+      display: grid;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    .main {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .summary-card {
+      padding: 16px;
+    }
+
+    .summary-card span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .summary-card strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 28px;
+      letter-spacing: -0.05em;
+    }
+
+    .calendar-card {
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .calendar-toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .calendar-toolbar p {
+      margin-top: 5px;
+      max-width: 760px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .dot.physics { background: #2563eb; }
+    .dot.chemistry { background: #7c3aed; }
+    .dot.maths { background: #0891b2; }
+    .dot.test { background: #f59e0b; }
+    .dot.clash { background: #dc2626; }
+
+    .planner-scroll {
+      overflow-x: visible;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #f8fafc;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: 74px repeat(7, minmax(0, 1fr));
+      grid-template-rows: 48px repeat(24, 28px);
+      width: 100%;
+      min-width: 0;
+      position: relative;
+      background: white;
+    }
+
+    .calendar-head,
+    .time-label,
+    .calendar-cell,
+    .event-block {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .calendar-head {
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: 950;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .calendar-head small {
+      color: #64748b;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .time-label {
+      background: #ffffff;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 850;
+      padding: 6px 7px;
+      position: sticky;
+      left: 0;
+      z-index: 4;
+    }
+
+    .calendar-cell {
+      background: #ffffff;
+      min-height: 28px;
+    }
+
+    .calendar-cell.alt {
+      background: #fbfdff;
+    }
+
+    .event-block {
+      margin: 3px;
+      border: 0;
+      border-radius: 13px;
+      padding: 7px 8px;
+      overflow: hidden;
+      color: white;
+      z-index: 10;
+      box-shadow: 0 10px 18px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 48px;
+    }
+
+    .event-block.physics {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    }
+
+    .event-block.chemistry {
+      background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+    }
+
+    .event-block.maths {
+      background: linear-gradient(135deg, #0e7490, #06b6d4);
+    }
+
+    .event-block.test {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+    }
+
+    .event-block.clash {
+      background: linear-gradient(135deg, #991b1b, #dc2626);
+      outline: 3px solid rgba(220, 38, 38, 0.2);
+      box-shadow: 0 12px 22px rgba(220, 38, 38, 0.24);
+    }
+
+    .event-block strong {
+      font-size: 12px;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+    }
+
+    .event-block small {
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 10px;
+      line-height: 1.25;
+      margin-top: 4px;
+    }
+
+    .empty-message {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 750;
+      border-radius: 16px;
+    }
+
+    .clash-panel {
+      display: none;
+      padding: 16px;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .clash-panel.show {
+      display: block;
+    }
+
+    .clash-panel h2 {
+      color: #991b1b;
+    }
+
+    .clash-list {
+      display: grid;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .clash-item {
+      background: white;
+      border: 1px solid #fecaca;
+      color: #7f1d1d;
+      border-radius: 15px;
+      padding: 12px;
+      font-weight: 650;
+    }
+
+    .table-card {
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 850px;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th,
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 850;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .pill.green { background: #dcfce7; color: #166534; }
+    .pill.red { background: #fee2e2; color: #991b1b; }
+    .pill.orange { background: #ffedd5; color: #9a3412; }
+    .pill.blue { background: #dbeafe; color: #1d4ed8; }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 100;
+      background: #0f172a;
+      color: white;
+      padding: 13px 16px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      transform: translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      body * {
+        visibility: hidden;
+      }
+
+      #printArea,
+      #printArea * {
+        visibility: visible;
+      }
+
+      #printArea {
+        position: absolute;
+        inset: 0;
+        padding: 18px;
+        background: white;
+      }
+
+      .planner-scroll {
+        overflow: visible;
+      }
+
+      .week-grid {
+        min-width: 100%;
+        grid-template-columns: 62px repeat(7, 1fr);
+        grid-template-rows: 36px repeat(24, 22px);
+      }
+
+      .event-block {
+        margin: 2px;
+        padding: 4px;
+        border-radius: 7px;
+        box-shadow: none;
+      }
+
+      .event-block strong {
+        font-size: 9px;
+      }
+
+      .event-block small {
+        font-size: 7px;
+      }
+
+      .calendar-head,
+      .time-label {
+        font-size: 9px;
+      }
+
+      .table-card,
+      .clash-panel {
+        box-shadow: none;
+      }
+    }
+
+    @media (max-width: 1250px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .planner-scroll {
+        overflow-x: auto;
+      }
+
+      .week-grid {
+        min-width: 1050px;
+      }
+
+      .panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        padding: 16px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .summary-row {
+        grid-template-columns: 1fr;
+      }
+
+      .button-stack .btn,
+      .topbar .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">P</div>
+        <div>
+          <h1>PLC Weekly Routine Planner</h1>
+          <p class="subtitle">Select a student routine, generate a weekly planner, and instantly detect timing clashes.</p>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="window.print()">Print Planner</button>
+    </header>
+
+    <div class="layout">
+      <aside class="panel">
+        <h2>Routine selection</h2>
+        <p>Phase 1 focuses only on generating the weekly calendar view.</p>
+
+        <div class="panel-section">
+          <h3>Student details</h3>
+          <div class="field">
+            <label for="studentName">Student name</label>
+            <input id="studentName" value="Arisha Ahsan" placeholder="Student name" />
+          </div>
+          <div class="field">
+            <label for="level">Level</label>
+            <select id="level">
+              <option>O Level</option>
+              <option>AS Level</option>
+              <option>A2 Level</option>
+              <option>Grade 9</option>
+              <option>Grade 10</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="branch">Branch</label>
+            <select id="branch">
+              <option>Bashundhara</option>
+              <option>Uttara</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>Routine style</h3>
+          <div class="field">
+            <label for="routineStyle">Preferred schedule pattern</label>
+            <select id="routineStyle">
+              <option value="balanced">Balanced weekday routine</option>
+              <option value="late">After 5 PM routine</option>
+              <option value="weekend">Weekend-heavy routine</option>
+              <option value="clash">Demo routine with clash</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>Subjects to include</h3>
+          <div class="checkbox-list">
+            <label class="check-card">
+              <input type="checkbox" id="includePhysics" checked />
+              <span><strong>Physics</strong><small>Dr. Dewan Chowdhury · classes + weekly test</small></span>
+            </label>
+            <label class="check-card">
+              <input type="checkbox" id="includeChemistry" checked />
+              <span><strong>Chemistry</strong><small>Rafi Sir · two weekly classes</small></span>
+            </label>
+            <label class="check-card">
+              <input type="checkbox" id="includeMaths" checked />
+              <span><strong>Mathematics</strong><small>Hasan Sir · class + problem solving</small></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>Display options</h3>
+          <div class="field">
+            <label for="startHour">Planner starts</label>
+            <select id="startHour">
+              <option value="8">8:00 AM</option>
+              <option value="9">9:00 AM</option>
+              <option value="10" selected>10:00 AM</option>
+              <option value="12">12:00 PM</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="endHour">Planner ends</label>
+            <select id="endHour">
+              <option value="18">6:00 PM</option>
+              <option value="20">8:00 PM</option>
+              <option value="21" selected>9:00 PM</option>
+              <option value="22">10:00 PM</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="button-stack">
+          <button class="btn btn-primary" onclick="generatePlanner()">Generate weekly planner</button>
+          <button class="btn btn-secondary" onclick="loadExample('balanced')">Load balanced example</button>
+          <button class="btn btn-secondary" onclick="loadExample('clash')">Load clash example</button>
+          <button class="btn btn-outline" onclick="resetPlanner()">Clear planner</button>
+        </div>
+      </aside>
+
+      <main class="main" id="printArea">
+        <section class="summary-row">
+          <div class="summary-card"><span>Student</span><strong id="summaryStudent">—</strong></div>
+          <div class="summary-card"><span>Classes</span><strong id="summaryClasses">0</strong></div>
+          <div class="summary-card"><span>Tests</span><strong id="summaryTests">0</strong></div>
+          <div class="summary-card"><span>Total hours</span><strong id="summaryHours">0</strong></div>
+          <div class="summary-card"><span>Clashes</span><strong id="summaryClashes">0</strong></div>
+        </section>
+
+        <section class="calendar-card">
+          <div class="calendar-toolbar">
+            <div>
+              <h2>Weekly calendar view</h2>
+              <p id="plannerSubtitle">No routine generated yet. Select subjects and generate the planner.</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="dot physics"></i>Physics</span>
+              <span class="legend-item"><i class="dot chemistry"></i>Chemistry</span>
+              <span class="legend-item"><i class="dot maths"></i>Maths</span>
+              <span class="legend-item"><i class="dot test"></i>Test</span>
+              <span class="legend-item"><i class="dot clash"></i>Clash</span>
+            </div>
+          </div>
+
+          <div class="planner-scroll">
+            <div id="weekGrid" class="week-grid"></div>
+          </div>
+
+          <div class="empty-message" id="emptyMessage">
+            The planner is empty. Click “Generate weekly planner” to place classes into the weekly routine.
+          </div>
+        </section>
+
+        <section class="clash-panel" id="clashPanel">
+          <h2>Routine clash detected</h2>
+          <p>These events overlap. The student cannot attend both unless one is moved or replaced with another batch.</p>
+          <div class="clash-list" id="clashList"></div>
+        </section>
+
+        <section class="table-card">
+          <h2>Routine list</h2>
+          <p>Detailed list generated from the weekly planner.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>Time</th>
+                  <th>Subject</th>
+                  <th>Teacher</th>
+                  <th>Room</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="routineRows">
+                <tr><td colspan="7">No routine generated yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Planner updated.</div>
+
+  <script>
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const dayShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    let plannerStartHour = 10;
+    let plannerEndHour = 21;
+    let currentEvents = [];
+
+    function getSettings() {
+      plannerStartHour = Number(document.getElementById('startHour').value);
+      plannerEndHour = Number(document.getElementById('endHour').value);
+    }
+
+    function timeToSlot(time) {
+      const [hourRaw, minuteRaw] = time.split(':');
+      const hour = Number(hourRaw);
+      const minute = Number(minuteRaw || 0);
+      return ((hour - plannerStartHour) * 2) + (minute >= 30 ? 1 : 0);
+    }
+
+    function timeToMinutes(time) {
+      const [hourRaw, minuteRaw] = time.split(':');
+      return Number(hourRaw) * 60 + Number(minuteRaw || 0);
+    }
+
+    function slotToTime(slot) {
+      const totalMinutes = (plannerStartHour * 60) + (slot * 30);
+      const hour24 = Math.floor(totalMinutes / 60);
+      const minute = totalMinutes % 60;
+      const suffix = hour24 >= 12 ? 'PM' : 'AM';
+      const hour12 = ((hour24 + 11) % 12) + 1;
+      return `${hour12}:${minute === 0 ? '00' : '30'} ${suffix}`;
+    }
+
+    function formatTime(time) {
+      const [hourRaw, minuteRaw] = time.split(':');
+      const hour24 = Number(hourRaw);
+      const minute = Number(minuteRaw || 0);
+      const suffix = hour24 >= 12 ? 'PM' : 'AM';
+      const hour12 = ((hour24 + 11) % 12) + 1;
+      return `${hour12}:${minute.toString().padStart(2, '0')} ${suffix}`;
+    }
+
+    function formatRange(start, end) {
+      return `${formatTime(start)}–${formatTime(end)}`;
+    }
+
+    function buildGrid() {
+      getSettings();
+      const grid = document.getElementById('weekGrid');
+      const slotCount = (plannerEndHour - plannerStartHour) * 2;
+      grid.style.gridTemplateRows = `48px repeat(${slotCount}, 28px)`;
+      grid.innerHTML = '';
+
+      const corner = document.createElement('div');
+      corner.className = 'calendar-head';
+      corner.style.gridColumn = '1';
+      corner.style.gridRow = '1';
+      corner.innerHTML = '<span>Time</span>';
+      grid.appendChild(corner);
+
+      days.forEach((day, index) => {
+        const head = document.createElement('div');
+        head.className = 'calendar-head';
+        head.style.gridColumn = String(index + 2);
+        head.style.gridRow = '1';
+        head.innerHTML = `<span>${day}</span><small>${dayShort[index]}</small>`;
+        grid.appendChild(head);
+      });
+
+      for (let slot = 0; slot < slotCount; slot++) {
+        const row = slot + 2;
+
+        const time = document.createElement('div');
+        time.className = 'time-label';
+        time.style.gridColumn = '1';
+        time.style.gridRow = String(row);
+        time.textContent = slot % 2 === 0 ? slotToTime(slot) : '';
+        grid.appendChild(time);
+
+        for (let dayIndex = 0; dayIndex < days.length; dayIndex++) {
+          const cell = document.createElement('div');
+          cell.className = `calendar-cell ${slot % 2 ? 'alt' : ''}`;
+          cell.style.gridColumn = String(dayIndex + 2);
+          cell.style.gridRow = String(row);
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    function makeEvents(style) {
+      const includePhysics = document.getElementById('includePhysics').checked;
+      const includeChemistry = document.getElementById('includeChemistry').checked;
+      const includeMaths = document.getElementById('includeMaths').checked;
+      const events = [];
+
+      if (includePhysics) {
+        if (style === 'weekend') {
+          events.push(event('Physics', 'Dr. Dewan Chowdhury', 'Friday', '10:00', '12:00', 'Room 2', 'Class'));
+          events.push(event('Physics', 'Dr. Dewan Chowdhury', 'Saturday', '10:00', '11:30', 'Room 2', 'Class'));
+          events.push(event('Physics', 'Dr. Dewan Chowdhury', 'Saturday', '11:45', '12:30', 'Room 2', 'Weekly Test'));
+        } else if (style === 'late') {
+          events.push(event('Physics', 'Dr. Dewan Chowdhury', 'Sunday', '17:15', '18:45', 'Room 2', 'Class'));
+          events.push(event('Physics', 'Dr. Dewan Chowdhury', 'Tuesday', '17:15', '18:45', 'Room 2', 'Class'));
+          events.push(event('Physics', 'Dr. Dewan Chowdhury', 'Sunday', '19:00', '19:45', 'Room 2', 'Weekly Test'));
+        } else {
+          events.push(event('Physics', 'Dr. Dewan Chowdhury', 'Sunday', '16:00', '17:30', 'Room 2', 'Class'));
+          events.push(event('Physics', 'Dr. Dewan Chowdhury', 'Tuesday', '16:00', '17:30', 'Room 2', 'Class'));
+          events.push(event('Physics', 'Dr. Dewan Chowdhury', 'Sunday', '17:45', '18:30', 'Room 2', 'Weekly Test'));
+        }
+      }
+
+      if (includeChemistry) {
+        if (style === 'weekend') {
+          events.push(event('Chemistry', 'Rafi Sir', 'Friday', '15:00', '16:30', 'Room 1', 'Class'));
+          events.push(event('Chemistry', 'Rafi Sir', 'Saturday', '15:00', '16:30', 'Room 1', 'Class'));
+        } else {
+          events.push(event('Chemistry', 'Rafi Sir', 'Monday', '18:00', '19:30', 'Room 1', 'Class'));
+          events.push(event('Chemistry', 'Rafi Sir', 'Wednesday', '18:00', '19:30', 'Room 1', 'Class'));
+        }
+      }
+
+      if (includeMaths) {
+        if (style === 'clash') {
+          events.push(event('Mathematics', 'Hasan Sir', 'Sunday', '16:30', '18:00', 'Room 3', 'Class'));
+          events.push(event('Mathematics', 'Hasan Sir', 'Thursday', '16:30', '18:00', 'Room 3', 'Problem Solving'));
+        } else if (style === 'weekend') {
+          events.push(event('Mathematics', 'Hasan Sir', 'Friday', '11:30', '13:00', 'Room 3', 'Class'));
+          events.push(event('Mathematics', 'Hasan Sir', 'Saturday', '17:00', '18:30', 'Room 3', 'Problem Solving'));
+        } else {
+          events.push(event('Mathematics', 'Hasan Sir', 'Thursday', '16:30', '18:00', 'Room 3', 'Class'));
+          events.push(event('Mathematics', 'Hasan Sir', 'Saturday', '10:00', '11:30', 'Room 3', 'Problem Solving'));
+        }
+      }
+
+      return events;
+    }
+
+    function event(subject, teacher, day, start, end, room, type) {
+      return { subject, teacher, day, start, end, room, type, hasClash: false };
+    }
+
+    function detectClashes(events) {
+      const clashes = [];
+      events.forEach(event => event.hasClash = false);
+
+      for (let i = 0; i < events.length; i++) {
+        for (let j = i + 1; j < events.length; j++) {
+          const a = events[i];
+          const b = events[j];
+          if (a.day !== b.day) continue;
+
+          const overlaps = timeToMinutes(a.start) < timeToMinutes(b.end) && timeToMinutes(b.start) < timeToMinutes(a.end);
+          if (overlaps) {
+            a.hasClash = true;
+            b.hasClash = true;
+            clashes.push({ day: a.day, first: a, second: b });
+          }
+        }
+      }
+      return clashes;
+    }
+
+    function renderEvents(events) {
+      buildGrid();
+      const grid = document.getElementById('weekGrid');
+      const slotCount = (plannerEndHour - plannerStartHour) * 2;
+
+      events.forEach(item => {
+        const dayIndex = days.indexOf(item.day);
+        const startSlot = timeToSlot(item.start);
+        const endSlot = timeToSlot(item.end);
+
+        if (dayIndex < 0 || endSlot <= 0 || startSlot >= slotCount) return;
+
+        const visibleStart = Math.max(0, startSlot);
+        const visibleEnd = Math.min(slotCount, endSlot);
+
+        const block = document.createElement('div');
+        const subjectClass = item.subject.toLowerCase() === 'mathematics' ? 'maths' : item.subject.toLowerCase();
+        const isTest = item.type.toLowerCase().includes('test');
+        block.className = `event-block ${subjectClass} ${isTest ? 'test' : ''} ${item.hasClash ? 'clash' : ''}`;
+        block.style.gridColumn = String(dayIndex + 2);
+        block.style.gridRow = `${visibleStart + 2} / ${visibleEnd + 2}`;
+        block.innerHTML = `
+          <strong>${item.subject}</strong>
+          <small>${formatRange(item.start, item.end)}<br>${item.teacher}<br>${item.room} · ${item.type}</small>
+        `;
+        grid.appendChild(block);
+      });
+    }
+
+    function renderTable(events) {
+      const body = document.getElementById('routineRows');
+
+      if (!events.length) {
+        body.innerHTML = '<tr><td colspan="7">No routine generated yet.</td></tr>';
+        return;
+      }
+
+      const sorted = [...events].sort((a, b) => {
+        const dayDiff = days.indexOf(a.day) - days.indexOf(b.day);
+        if (dayDiff !== 0) return dayDiff;
+        return timeToMinutes(a.start) - timeToMinutes(b.start);
+      });
+
+      body.innerHTML = sorted.map(item => `
+        <tr>
+          <td>${item.day}</td>
+          <td>${formatRange(item.start, item.end)}</td>
+          <td>${item.subject}</td>
+          <td>${item.teacher}</td>
+          <td>${item.room}</td>
+          <td>${item.type}</td>
+          <td>${item.hasClash ? '<span class="pill red">Clash</span>' : '<span class="pill green">Clear</span>'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderClashes(clashes) {
+      const panel = document.getElementById('clashPanel');
+      const list = document.getElementById('clashList');
+
+      if (!clashes.length) {
+        panel.classList.remove('show');
+        list.innerHTML = '';
+        return;
+      }
+
+      panel.classList.add('show');
+      list.innerHTML = clashes.map(clash => `
+        <div class="clash-item">
+          <strong>${clash.day}</strong>: ${clash.first.subject} ${formatRange(clash.first.start, clash.first.end)} overlaps with ${clash.second.subject} ${formatRange(clash.second.start, clash.second.end)}.
+        </div>
+      `).join('');
+    }
+
+    function updateSummary(events, clashes) {
+      const student = document.getElementById('studentName').value.trim() || 'Unnamed';
+      const level = document.getElementById('level').value;
+      const branch = document.getElementById('branch').value;
+      const totalMinutes = events.reduce((sum, item) => sum + (timeToMinutes(item.end) - timeToMinutes(item.start)), 0);
+
+      document.getElementById('summaryStudent').textContent = student.split(' ')[0] || student;
+      document.getElementById('summaryClasses').textContent = events.filter(item => !item.type.toLowerCase().includes('test')).length;
+      document.getElementById('summaryTests').textContent = events.filter(item => item.type.toLowerCase().includes('test')).length;
+      document.getElementById('summaryHours').textContent = (totalMinutes / 60).toFixed(totalMinutes % 60 === 0 ? 0 : 1);
+      document.getElementById('summaryClashes').textContent = clashes.length;
+      document.getElementById('plannerSubtitle').textContent = `${student} · ${level} · ${branch} branch · ${clashes.length ? 'Admin review required because clashes were found.' : 'No clashes detected.'}`;
+      document.getElementById('emptyMessage').style.display = events.length ? 'none' : 'block';
+    }
+
+    function generatePlanner() {
+      const style = document.getElementById('routineStyle').value;
+      const events = makeEvents(style);
+      const clashes = detectClashes(events);
+      currentEvents = events;
+      renderEvents(events);
+      renderTable(events);
+      renderClashes(clashes);
+      updateSummary(events, clashes);
+      showToast(clashes.length ? 'Planner generated with clashes.' : 'Planner generated successfully.');
+    }
+
+    function loadExample(style) {
+      document.getElementById('routineStyle').value = style;
+      document.getElementById('includePhysics').checked = true;
+      document.getElementById('includeChemistry').checked = true;
+      document.getElementById('includeMaths').checked = true;
+      generatePlanner();
+    }
+
+    function resetPlanner() {
+      currentEvents = [];
+      buildGrid();
+      renderTable([]);
+      renderClashes([]);
+      document.getElementById('summaryStudent').textContent = '—';
+      document.getElementById('summaryClasses').textContent = '0';
+      document.getElementById('summaryTests').textContent = '0';
+      document.getElementById('summaryHours').textContent = '0';
+      document.getElementById('summaryClashes').textContent = '0';
+      document.getElementById('plannerSubtitle').textContent = 'No routine generated yet. Select subjects and generate the planner.';
+      document.getElementById('emptyMessage').style.display = 'block';
+      showToast('Planner cleared.');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    document.getElementById('startHour').addEventListener('change', () => {
+      if (currentEvents.length) {
+        const clashes = detectClashes(currentEvents);
+        renderEvents(currentEvents);
+        renderClashes(clashes);
+        updateSummary(currentEvents, clashes);
+      } else {
+        buildGrid();
+      }
+    });
+
+    document.getElementById('endHour').addEventListener('change', () => {
+      if (currentEvents.length) {
+        const clashes = detectClashes(currentEvents);
+        renderEvents(currentEvents);
+        renderClashes(clashes);
+        updateSummary(currentEvents, clashes);
+      } else {
+        buildGrid();
+      }
+    });
+
+    buildGrid();
+  </script>
+</body>
+</html>
